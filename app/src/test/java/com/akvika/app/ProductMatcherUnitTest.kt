@@ -22,6 +22,18 @@ class ProductMatcherUnitTest {
         )
     )
 
+    private val laptop16GB = ProductIdentity(
+        brand = "Dell",
+        model = "Inspiron 15",
+        category = ProductCategory.LAPTOP,
+        modelNumber = "TEST-DELL-INSPIRON-15",
+        processor = "Intel Core i7",
+        ram = "16 GB",
+        storage = "512 GB SSD",
+        condition = "New",
+        region = "India"
+    )
+
     @Test
     fun identicalProductsShouldMatch() {
         assertEquals(
@@ -269,23 +281,67 @@ class ProductMatcherUnitTest {
 
     @Test
     fun laptopMissingRamShouldBeInsufficientData() {
-        val laptop = ProductIdentity(
-            brand = "TestBrand",
-            model = "Test Laptop",
-            category = ProductCategory.LAPTOP,
-            modelNumber = "TEST-LAPTOP-01",
-            processor = "Intel Core i7",
-            ram = "16 GB",
-            storage = "512 GB",
-            condition = "New",
-            region = "India"
-        )
-
-        val incomplete = laptop.copy(ram = null)
+        val incomplete = laptop16GB.copy(ram = null)
 
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
-            ProductMatcher.match(laptop, incomplete)
+            ProductMatcher.match(laptop16GB, incomplete)
+        )
+    }
+
+    @Test
+    fun identicalLaptopConfigurationsShouldMatch() {
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(
+                laptop16GB,
+                laptop16GB.copy()
+            )
+        )
+    }
+
+    @Test
+    fun differentLaptopProcessorsShouldBeMismatch() {
+        val differentProcessor = laptop16GB.copy(
+            processor = "Intel Core i5"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(
+                laptop16GB,
+                differentProcessor
+            )
+        )
+    }
+
+    @Test
+    fun differentLaptopRamShouldBeMismatch() {
+        val differentRam = laptop16GB.copy(
+            ram = "8 GB"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(
+                laptop16GB,
+                differentRam
+            )
+        )
+    }
+
+    @Test
+    fun differentLaptopStorageShouldBeMismatch() {
+        val differentStorage = laptop16GB.copy(
+            storage = "1 TB SSD"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(
+                laptop16GB,
+                differentStorage
+            )
         )
     }
 
