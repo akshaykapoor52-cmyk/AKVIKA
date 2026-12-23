@@ -147,13 +147,21 @@ fun ShoppingHome(
                 CompareScreen()
             }
 
-            // NEW: Wishlist screen
             3 -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
             ) {
                 WishlistScreen()
+            }
+
+            // Profile screen
+            4 -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                ProfileScreen()
             }
 
             else -> Column(
