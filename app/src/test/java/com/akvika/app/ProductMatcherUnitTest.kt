@@ -34,6 +34,26 @@ class ProductMatcherUnitTest {
         region = "India"
     )
 
+    private val clothingMedium = ProductIdentity(
+        brand = "Nike",
+        model = "Cotton T-Shirt",
+        category = ProductCategory.CLOTHING,
+        size = "M",
+        color = "Black",
+        condition = "New",
+        region = "India"
+    )
+
+    private val shoesUK8 = ProductIdentity(
+        brand = "Nike",
+        model = "Air Max",
+        category = ProductCategory.FOOTWEAR,
+        size = "UK 8",
+        color = "White",
+        condition = "New",
+        region = "India"
+    )
+
     @Test
     fun identicalProductsShouldMatch() {
         assertEquals(
@@ -342,6 +362,73 @@ class ProductMatcherUnitTest {
                 laptop16GB,
                 differentStorage
             )
+        )
+    }
+
+    // Clothing and footwear comparison tests
+
+    @Test
+    fun identicalClothingConfigurationsShouldMatch() {
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(
+                clothingMedium,
+                clothingMedium.copy()
+            )
+        )
+    }
+
+    @Test
+    fun differentClothingSizesShouldBeMismatch() {
+        val large = clothingMedium.copy(size = "L")
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(clothingMedium, large)
+        )
+    }
+
+    @Test
+    fun missingClothingSizeShouldBeInsufficientData() {
+        val incomplete = clothingMedium.copy(size = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(clothingMedium, incomplete)
+        )
+    }
+
+    @Test
+    fun differentClothingColorsShouldBeMismatch() {
+        val differentColor = clothingMedium.copy(
+            color = "Blue"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(clothingMedium, differentColor)
+        )
+    }
+
+    @Test
+    fun differentFootwearSizesShouldBeMismatch() {
+        val differentSize = shoesUK8.copy(
+            size = "UK 9"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(shoesUK8, differentSize)
+        )
+    }
+
+    @Test
+    fun missingFootwearSizeShouldBeInsufficientData() {
+        val incomplete = shoesUK8.copy(size = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(shoesUK8, incomplete)
         )
     }
 
