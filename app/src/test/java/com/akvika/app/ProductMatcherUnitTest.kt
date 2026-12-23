@@ -54,6 +54,16 @@ class ProductMatcherUnitTest {
         region = "India"
     )
 
+    private val grocery500g = ProductIdentity(
+        brand = "Tata",
+        model = "Tata Sampann Toor Dal",
+        category = ProductCategory.GROCERY,
+        variant = "Unpolished",
+        packQuantity = "500 g",
+        condition = "New",
+        region = "India"
+    )
+
     @Test
     fun identicalProductsShouldMatch() {
         assertEquals(
@@ -365,8 +375,6 @@ class ProductMatcherUnitTest {
         )
     }
 
-    // Clothing and footwear comparison tests
-
     @Test
     fun identicalClothingConfigurationsShouldMatch() {
         assertEquals(
@@ -429,6 +437,67 @@ class ProductMatcherUnitTest {
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(shoesUK8, incomplete)
+        )
+    }
+
+    // Grocery comparison tests
+
+    @Test
+    fun identicalGroceryProductsShouldMatch() {
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(
+                grocery500g,
+                grocery500g.copy()
+            )
+        )
+    }
+
+    @Test
+    fun differentGroceryWeightsShouldBeMismatch() {
+        val oneKg = grocery500g.copy(
+            packQuantity = "1 kg"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(grocery500g, oneKg)
+        )
+    }
+
+    @Test
+    fun differentGroceryPackCountsShouldBeMismatch() {
+        val twoPacks = grocery500g.copy(
+            packQuantity = "500 g x 2 packs"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(grocery500g, twoPacks)
+        )
+    }
+
+    @Test
+    fun differentGroceryVariantsShouldBeMismatch() {
+        val differentVariant = grocery500g.copy(
+            variant = "Organic"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(grocery500g, differentVariant)
+        )
+    }
+
+    @Test
+    fun missingGroceryPackQuantityShouldBeInsufficientData() {
+        val incomplete = grocery500g.copy(
+            packQuantity = null
+        )
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(grocery500g, incomplete)
         )
     }
 
