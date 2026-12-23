@@ -68,17 +68,13 @@ class ProductMatcherUnitTest {
     fun identicalProductsShouldMatch() {
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
-            ProductMatcher.match(
-                iphone128Black,
-                iphone128Black.copy()
-            )
+            ProductMatcher.match(iphone128Black, iphone128Black.copy())
         )
     }
 
     @Test
     fun differentStorageShouldBeMismatch() {
         val different = iphone128Black.copy(storage = "256 GB")
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, different)
@@ -88,7 +84,6 @@ class ProductMatcherUnitTest {
     @Test
     fun differentColorShouldBeMismatch() {
         val different = iphone128Black.copy(color = "Blue")
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, different)
@@ -100,7 +95,6 @@ class ProductMatcherUnitTest {
         val different = iphone128Black.copy(
             modelNumber = "TEST-IP16-DIFFERENT"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, different)
@@ -113,7 +107,6 @@ class ProductMatcherUnitTest {
             model = "iPhone 15",
             modelNumber = "TEST-IP16-128-BLACK"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, olderGeneration)
@@ -132,11 +125,7 @@ class ProductMatcherUnitTest {
             condition = "New",
             region = "India"
         )
-
-        val galaxyS24 = galaxyS23.copy(
-            model = "Galaxy S24"
-        )
-
+        val galaxyS24 = galaxyS23.copy(model = "Galaxy S24")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(galaxyS23, galaxyS24)
@@ -146,7 +135,6 @@ class ProductMatcherUnitTest {
     @Test
     fun missingModelNumberOnOneListingShouldBeInsufficientData() {
         val incomplete = iphone128Black.copy(modelNumber = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(iphone128Black, incomplete)
@@ -157,7 +145,6 @@ class ProductMatcherUnitTest {
     fun missingModelNumberOnBothListingsShouldBeInsufficientData() {
         val first = iphone128Black.copy(modelNumber = null)
         val second = iphone128Black.copy(modelNumber = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(first, second)
@@ -167,7 +154,6 @@ class ProductMatcherUnitTest {
     @Test
     fun missingStorageShouldBeInsufficientData() {
         val incomplete = iphone128Black.copy(storage = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(iphone128Black, incomplete)
@@ -178,7 +164,6 @@ class ProductMatcherUnitTest {
     fun missingRequiredAttributeOnBothListingsShouldBeInsufficientData() {
         val first = iphone128Black.copy(storage = null)
         val second = iphone128Black.copy(storage = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(first, second)
@@ -193,7 +178,6 @@ class ProductMatcherUnitTest {
             storage = "128 gb",
             color = "black"
         )
-
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
             ProductMatcher.match(iphone128Black, equivalent)
@@ -202,10 +186,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun storageWithAndWithoutSpaceShouldMatch() {
-        val equivalent = iphone128Black.copy(
-            storage = "128GB"
-        )
-
+        val equivalent = iphone128Black.copy(storage = "128GB")
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
             ProductMatcher.match(iphone128Black, equivalent)
@@ -214,10 +195,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun newAndRefurbishedProductsShouldBeMismatch() {
-        val refurbished = iphone128Black.copy(
-            condition = "Refurbished"
-        )
-
+        val refurbished = iphone128Black.copy(condition = "Refurbished")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, refurbished)
@@ -229,7 +207,6 @@ class ProductMatcherUnitTest {
         val differentRegion = iphone128Black.copy(
             region = "United States"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, differentRegion)
@@ -239,7 +216,6 @@ class ProductMatcherUnitTest {
     @Test
     fun differentBrandShouldBeMismatch() {
         val different = iphone128Black.copy(brand = "Samsung")
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, different)
@@ -249,7 +225,6 @@ class ProductMatcherUnitTest {
     @Test
     fun blankBrandShouldBeInsufficientData() {
         val incomplete = iphone128Black.copy(brand = " ")
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(iphone128Black, incomplete)
@@ -259,12 +234,8 @@ class ProductMatcherUnitTest {
     @Test
     fun insufficientDataMustNotCountAsExactMatch() {
         val incomplete = iphone128Black.copy(storage = null)
-
         assertFalse(
-            ProductMatcher.areExactMatches(
-                iphone128Black,
-                incomplete
-            )
+            ProductMatcher.areExactMatches(iphone128Black, incomplete)
         )
     }
 
@@ -290,7 +261,6 @@ class ProductMatcherUnitTest {
         val unknown = iphone128Black.copy(
             category = ProductCategory.UNKNOWN
         )
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(iphone128Black, unknown)
@@ -302,7 +272,6 @@ class ProductMatcherUnitTest {
         val different = iphone128Black.copy(
             category = ProductCategory.LAPTOP
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(iphone128Black, different)
@@ -312,7 +281,6 @@ class ProductMatcherUnitTest {
     @Test
     fun laptopMissingRamShouldBeInsufficientData() {
         val incomplete = laptop16GB.copy(ram = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(laptop16GB, incomplete)
@@ -323,10 +291,7 @@ class ProductMatcherUnitTest {
     fun identicalLaptopConfigurationsShouldMatch() {
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
-            ProductMatcher.match(
-                laptop16GB,
-                laptop16GB.copy()
-            )
+            ProductMatcher.match(laptop16GB, laptop16GB.copy())
         )
     }
 
@@ -335,28 +300,18 @@ class ProductMatcherUnitTest {
         val differentProcessor = laptop16GB.copy(
             processor = "Intel Core i5"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
-            ProductMatcher.match(
-                laptop16GB,
-                differentProcessor
-            )
+            ProductMatcher.match(laptop16GB, differentProcessor)
         )
     }
 
     @Test
     fun differentLaptopRamShouldBeMismatch() {
-        val differentRam = laptop16GB.copy(
-            ram = "8 GB"
-        )
-
+        val differentRam = laptop16GB.copy(ram = "8 GB")
         assertEquals(
             ProductMatchResult.MISMATCH,
-            ProductMatcher.match(
-                laptop16GB,
-                differentRam
-            )
+            ProductMatcher.match(laptop16GB, differentRam)
         )
     }
 
@@ -365,13 +320,9 @@ class ProductMatcherUnitTest {
         val differentStorage = laptop16GB.copy(
             storage = "1 TB SSD"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
-            ProductMatcher.match(
-                laptop16GB,
-                differentStorage
-            )
+            ProductMatcher.match(laptop16GB, differentStorage)
         )
     }
 
@@ -379,17 +330,13 @@ class ProductMatcherUnitTest {
     fun identicalClothingConfigurationsShouldMatch() {
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
-            ProductMatcher.match(
-                clothingMedium,
-                clothingMedium.copy()
-            )
+            ProductMatcher.match(clothingMedium, clothingMedium.copy())
         )
     }
 
     @Test
     fun differentClothingSizesShouldBeMismatch() {
         val large = clothingMedium.copy(size = "L")
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(clothingMedium, large)
@@ -399,7 +346,6 @@ class ProductMatcherUnitTest {
     @Test
     fun missingClothingSizeShouldBeInsufficientData() {
         val incomplete = clothingMedium.copy(size = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(clothingMedium, incomplete)
@@ -408,10 +354,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun differentClothingColorsShouldBeMismatch() {
-        val differentColor = clothingMedium.copy(
-            color = "Blue"
-        )
-
+        val differentColor = clothingMedium.copy(color = "Blue")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(clothingMedium, differentColor)
@@ -420,10 +363,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun differentFootwearSizesShouldBeMismatch() {
-        val differentSize = shoesUK8.copy(
-            size = "UK 9"
-        )
-
+        val differentSize = shoesUK8.copy(size = "UK 9")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(shoesUK8, differentSize)
@@ -433,7 +373,6 @@ class ProductMatcherUnitTest {
     @Test
     fun missingFootwearSizeShouldBeInsufficientData() {
         val incomplete = shoesUK8.copy(size = null)
-
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(shoesUK8, incomplete)
@@ -446,19 +385,13 @@ class ProductMatcherUnitTest {
     fun identicalGroceryProductsShouldMatch() {
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
-            ProductMatcher.match(
-                grocery500g,
-                grocery500g.copy()
-            )
+            ProductMatcher.match(grocery500g, grocery500g.copy())
         )
     }
 
     @Test
     fun differentGroceryWeightsShouldBeMismatch() {
-        val oneKg = grocery500g.copy(
-            packQuantity = "1 kg"
-        )
-
+        val oneKg = grocery500g.copy(packQuantity = "1 kg")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(grocery500g, oneKg)
@@ -470,7 +403,6 @@ class ProductMatcherUnitTest {
         val twoPacks = grocery500g.copy(
             packQuantity = "500 g x 2 packs"
         )
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(grocery500g, twoPacks)
@@ -479,10 +411,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun differentGroceryVariantsShouldBeMismatch() {
-        val differentVariant = grocery500g.copy(
-            variant = "Organic"
-        )
-
+        val differentVariant = grocery500g.copy(variant = "Organic")
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(grocery500g, differentVariant)
@@ -491,10 +420,7 @@ class ProductMatcherUnitTest {
 
     @Test
     fun missingGroceryPackQuantityShouldBeInsufficientData() {
-        val incomplete = grocery500g.copy(
-            packQuantity = null
-        )
-
+        val incomplete = grocery500g.copy(packQuantity = null)
         assertEquals(
             ProductMatchResult.INSUFFICIENT_DATA,
             ProductMatcher.match(grocery500g, incomplete)
@@ -505,12 +431,10 @@ class ProductMatcherUnitTest {
 
     @Test
     fun equivalentGramsAndKilogramsShouldMatch() {
-        val first = grocery500g
         val second = grocery500g.copy(packQuantity = "0.5 kg")
-
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
-            ProductMatcher.match(first, second)
+            ProductMatcher.match(grocery500g, second)
         )
     }
 
@@ -518,7 +442,6 @@ class ProductMatcherUnitTest {
     fun equivalentMillilitresAndLitresShouldMatch() {
         val first = grocery500g.copy(packQuantity = "1000 ml")
         val second = grocery500g.copy(packQuantity = "1 l")
-
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
             ProductMatcher.match(first, second)
@@ -529,7 +452,6 @@ class ProductMatcherUnitTest {
     fun differentMeasurementTypesShouldNotMatch() {
         val first = grocery500g.copy(packQuantity = "500 g")
         val second = grocery500g.copy(packQuantity = "500 ml")
-
         assertEquals(
             ProductMatchResult.MISMATCH,
             ProductMatcher.match(first, second)
@@ -540,7 +462,6 @@ class ProductMatcherUnitTest {
     fun equivalentDecimalWeightQuantitiesShouldMatch() {
         val first = grocery500g.copy(packQuantity = "1.5 kg")
         val second = grocery500g.copy(packQuantity = "1500 g")
-
         assertEquals(
             ProductMatchResult.EXACT_MATCH,
             ProductMatcher.match(first, second)
@@ -549,8 +470,71 @@ class ProductMatcherUnitTest {
 
     @Test
     fun multipackQuantityShouldNotMatchSinglePackQuantity() {
-        val first = grocery500g.copy(packQuantity = "500 g x 2 packs")
+        val first = grocery500g.copy(
+            packQuantity = "500 g x 2 packs"
+        )
         val second = grocery500g.copy(packQuantity = "1000 g")
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    // Brand-prefix normalization tests
+
+    @Test
+    fun brandPrefixInModelShouldBeIgnoredWhenBrandIsSame() {
+        val first = ProductIdentity(
+            brand = "Samsung",
+            model = "Samsung Galaxy S24",
+            category = ProductCategory.SMARTPHONE
+        )
+        val second = first.copy(model = "Galaxy S24")
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun appleBrandPrefixInModelShouldBeIgnored() {
+        val first = ProductIdentity(
+            brand = "Apple",
+            model = "Apple iPhone 16",
+            category = ProductCategory.SMARTPHONE
+        )
+        val second = first.copy(model = "iPhone 16")
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun differentSamsungModelsShouldNotMatchAfterPrefixNormalization() {
+        val first = ProductIdentity(
+            brand = "Samsung",
+            model = "Samsung Galaxy S24",
+            category = ProductCategory.SMARTPHONE
+        )
+        val second = first.copy(model = "Galaxy S24 Ultra")
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun differentBrandsShouldNotMatchEvenWithSameModelName() {
+        val first = ProductIdentity(
+            brand = "Samsung",
+            model = "Galaxy S24",
+            category = ProductCategory.SMARTPHONE
+        )
+        val second = first.copy(brand = "Another Brand")
 
         assertEquals(
             ProductMatchResult.MISMATCH,

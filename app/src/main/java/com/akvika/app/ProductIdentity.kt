@@ -53,10 +53,21 @@ object ProductMatcher {
             return ProductMatchResult.INSUFFICIENT_DATA
         }
 
-        if (
-            normalize(first.brand) != normalize(second.brand) ||
-            normalize(first.model) != normalize(second.model)
-        ) {
+        val firstBrand = normalize(first.brand)
+        val secondBrand = normalize(second.brand)
+
+        if (firstBrand != secondBrand) {
+            return ProductMatchResult.MISMATCH
+        }
+
+        val firstModel = normalizeModel(first.model, first.brand)
+        val secondModel = normalizeModel(second.model, second.brand)
+
+        if (firstModel == null || secondModel == null) {
+            return ProductMatchResult.INSUFFICIENT_DATA
+        }
+
+        if (firstModel != secondModel) {
             return ProductMatchResult.MISMATCH
         }
 
@@ -163,6 +174,19 @@ object ProductMatcher {
             ?.lowercase()
             ?.replace(Regex("\\s+"), " ")
             ?.takeIf { it.isNotBlank() }
+    }
+
+    private fun normalizeModel(
+        model: String?,
+        brand: String?
+    ): String? {
+        val normalizedModel = normalize(model) ?: return null
+        val normalizedBrand = normalize(brand) ?: return null
+
+        return normalizedModel
+            .removePrefix("$normalizedBrand ")
+            .trim()
+            .takeIf { it.isNotBlank() }
     }
 
     private fun normalizeStorage(value: String?): String? {
