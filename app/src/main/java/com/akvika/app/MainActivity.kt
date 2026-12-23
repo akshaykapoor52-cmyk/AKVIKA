@@ -124,6 +124,7 @@ fun ShoppingHome(
     ) { padding ->
 
         when (selectedTab) {
+
             1 -> Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -144,6 +145,15 @@ fun ShoppingHome(
                     .padding(padding)
             ) {
                 CompareScreen()
+            }
+
+            // NEW: Wishlist screen
+            3 -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                WishlistScreen()
             }
 
             else -> Column(
