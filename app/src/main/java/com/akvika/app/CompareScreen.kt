@@ -1,8 +1,6 @@
-
 package com.akvika.app
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +26,12 @@ private data class RetailerOffer(
     val seller: String
 )
 
+private data class DealInsight(
+    val title: String,
+    val description: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+)
+
 @Composable
 fun CompareScreen() {
     var searchText by remember { mutableStateOf("") }
@@ -37,25 +41,48 @@ fun CompareScreen() {
 
     val offers = listOf(
         RetailerOffer(
-            retailer = "Amazon",
-            price = "₹69,900",
-            delivery = "Free delivery",
-            availability = "Demo stock available",
-            seller = "Demo seller A"
+            "Amazon",
+            "₹69,900",
+            "Free delivery",
+            "Demo stock available",
+            "Demo seller A"
         ),
         RetailerOffer(
-            retailer = "Flipkart",
-            price = "₹70,499",
-            delivery = "Free delivery",
-            availability = "Demo stock available",
-            seller = "Demo seller B"
+            "Flipkart",
+            "₹70,499",
+            "Free delivery",
+            "Demo stock available",
+            "Demo seller B"
         ),
         RetailerOffer(
-            retailer = "Croma",
-            price = "₹71,900",
-            delivery = "Delivery charge not verified",
-            availability = "Demo availability",
-            seller = "Demo seller C"
+            "Croma",
+            "₹71,900",
+            "Delivery charge not verified",
+            "Demo availability",
+            "Demo seller C"
+        )
+    )
+
+    val insights = listOf(
+        DealInsight(
+            "Best Overall Deal",
+            "Combines availability, seller trust, ratings, protection information and total price.",
+            Icons.Default.EmojiEvents
+        ),
+        DealInsight(
+            "Cheapest Verified Seller",
+            "Identifies the lowest total price among offers with explicitly verified seller status.",
+            Icons.Default.Savings
+        ),
+        DealInsight(
+            "Highest-Rated Seller",
+            "Highlights sellers with valid ratings and recorded customer reviews.",
+            Icons.Default.Star
+        ),
+        DealInsight(
+            "Best Protection",
+            "Highlights offers with both warranty and return-policy information.",
+            Icons.Default.Shield
         )
     )
 
@@ -115,9 +142,7 @@ fun CompareScreen() {
             shape = RoundedCornerShape(18.dp)
         ) {
             Column(Modifier.padding(16.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(65.dp)
@@ -157,7 +182,12 @@ fun CompareScreen() {
 
                 OutlinedButton(
                     onClick = {
-                        selectedProduct = "Samsung Galaxy S24"
+                        selectedProduct =
+                            if (selectedProduct == "Apple iPhone 16") {
+                                "Samsung Galaxy S24"
+                            } else {
+                                "Apple iPhone 16"
+                            }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -168,9 +198,7 @@ fun CompareScreen() {
 
         Spacer(Modifier.height(22.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Retailer offers",
                 fontSize = 19.sp,
@@ -192,14 +220,13 @@ fun CompareScreen() {
             Spacer(Modifier.height(12.dp))
         }
 
-        Spacer(Modifier.height(8.dp))
+        DealIntelligenceSection(insights)
+
+        Spacer(Modifier.height(20.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            )
+            shape = RoundedCornerShape(16.dp)
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,15 +267,159 @@ fun CompareScreen() {
         Spacer(Modifier.height(4.dp))
 
         Text(
-            "These prices, sellers and offers are illustrative examples. " +
-                "They are not live retailer prices and must not be used " +
-                "to make a purchase decision.",
+            "These prices, sellers, recommendation categories and offers are illustrative examples. They are not live retailer prices or live recommendations and must not be used to make a purchase decision.",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 17.sp
         )
 
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun DealIntelligenceSection(insights: List<DealInsight>) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    tint = ComparePurple,
+                    modifier = Modifier.size(25.dp)
+                )
+
+                Spacer(Modifier.width(9.dp))
+
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "AKVIKA Deal Intelligence",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "Understand why an offer stands out",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Text(
+                    "DEMO",
+                    color = ComparePurple,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                "Four ways to evaluate a deal",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(Modifier.height(10.dp))
+
+            insights.forEach { insight ->
+                DealInsightRow(insight)
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+
+            TextButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    if (expanded) {
+                        "Hide ranking explanation"
+                    } else {
+                        "How AKVIKA ranks offers"
+                    }
+                )
+
+                Spacer(Modifier.width(5.dp))
+
+                Icon(
+                    if (expanded) Icons.Default.ExpandLess
+                    else Icons.Default.ExpandMore,
+                    contentDescription = null
+                )
+            }
+
+            if (expanded) {
+                Text(
+                    "1. Check offer availability.\n" +
+                        "2. Evaluate seller verification status.\n" +
+                        "3. Consider valid seller ratings and reviews.\n" +
+                        "4. Check warranty and return-policy information.\n" +
+                        "5. Compare total price, including delivery.\n\n" +
+                        "Only eligible, verified and fresh offers with a known total price enter the current recommendation ranking.",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 19.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DealInsightRow(insight: DealInsight) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .background(
+                    Color(0xFF6257D9).copy(alpha = 0.10f),
+                    RoundedCornerShape(11.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                insight.icon,
+                contentDescription = null,
+                tint = ComparePurple,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+
+        Spacer(Modifier.width(11.dp))
+
+        Column {
+            Text(
+                insight.title,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(3.dp))
+
+            Text(
+                insight.description,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 16.sp
+            )
+        }
     }
 }
 
@@ -262,9 +433,7 @@ private fun RetailerOfferCard(offer: RetailerOffer) {
         )
     ) {
         Column(Modifier.padding(15.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     offer.retailer,
                     fontSize = 16.sp,
