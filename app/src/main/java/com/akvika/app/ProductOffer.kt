@@ -24,13 +24,18 @@ data class ProductOffer(
     val isVerified: Boolean = false
 ) {
     fun totalPriceInPaise(): Long? {
-        if (deliveryFeeInPaise == null) return null
+        val deliveryFee = deliveryFeeInPaise ?: return null
 
-        if (priceInPaise < 0 || deliveryFeeInPaise < 0) {
+        if (priceInPaise < 0 || deliveryFee < 0) {
             return null
         }
 
-        return priceInPaise + deliveryFeeInPaise
+        // Prevent Long overflow during price addition.
+        if (priceInPaise > Long.MAX_VALUE - deliveryFee) {
+            return null
+        }
+
+        return priceInPaise + deliveryFee
     }
 }
 
