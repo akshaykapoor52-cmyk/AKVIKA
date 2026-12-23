@@ -123,9 +123,8 @@ fun ShoppingHome(
         }
     ) { padding ->
 
-        if (selectedTab == 1) {
-
-            Box(
+        when (selectedTab) {
+            1 -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
@@ -139,9 +138,15 @@ fun ShoppingHome(
                 )
             }
 
-        } else {
+            2 -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                CompareScreen()
+            }
 
-            Column(
+            else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
@@ -389,7 +394,7 @@ fun ShoppingHome(
                     OutlinedButton(
                         onClick = {
                             selectedTab = 2
-                            message = "Product comparison section coming soon"
+                            message = ""
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -414,8 +419,8 @@ fun ShoppingHome(
                             price = product.second,
                             emoji = product.third,
                             onCompare = {
-                                message =
-                                    "${product.first} added to comparison list"
+                                selectedTab = 2
+                                message = ""
                             }
                         )
                     }
