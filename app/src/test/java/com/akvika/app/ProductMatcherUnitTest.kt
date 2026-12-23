@@ -501,6 +501,63 @@ class ProductMatcherUnitTest {
         )
     }
 
+    // Grocery quantity normalization tests
+
+    @Test
+    fun equivalentGramsAndKilogramsShouldMatch() {
+        val first = grocery500g
+        val second = grocery500g.copy(packQuantity = "0.5 kg")
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun equivalentMillilitresAndLitresShouldMatch() {
+        val first = grocery500g.copy(packQuantity = "1000 ml")
+        val second = grocery500g.copy(packQuantity = "1 l")
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun differentMeasurementTypesShouldNotMatch() {
+        val first = grocery500g.copy(packQuantity = "500 g")
+        val second = grocery500g.copy(packQuantity = "500 ml")
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun equivalentDecimalWeightQuantitiesShouldMatch() {
+        val first = grocery500g.copy(packQuantity = "1.5 kg")
+        val second = grocery500g.copy(packQuantity = "1500 g")
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
+    fun multipackQuantityShouldNotMatchSinglePackQuantity() {
+        val first = grocery500g.copy(packQuantity = "500 g x 2 packs")
+        val second = grocery500g.copy(packQuantity = "1000 g")
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(first, second)
+        )
+    }
+
     private fun createOffer(
         id: String,
         price: Long,

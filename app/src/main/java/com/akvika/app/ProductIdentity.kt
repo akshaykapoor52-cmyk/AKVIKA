@@ -44,7 +44,6 @@ object ProductMatcher {
         second: ProductIdentity
     ): ProductMatchResult {
 
-        // Brand and model must always be present.
         if (
             first.brand.isBlank() ||
             second.brand.isBlank() ||
@@ -54,7 +53,6 @@ object ProductMatcher {
             return ProductMatchResult.INSUFFICIENT_DATA
         }
 
-        // Known brand or model conflicts mean different products.
         if (
             normalize(first.brand) != normalize(second.brand) ||
             normalize(first.model) != normalize(second.model)
@@ -73,7 +71,6 @@ object ProductMatcher {
             return ProductMatchResult.MISMATCH
         }
 
-        // Check every product attribute.
         val attributes = listOf(
             ProductAttribute.PROCESSOR to (first.processor to second.processor),
             ProductAttribute.RAM to (first.ram to second.ram),
@@ -98,23 +95,28 @@ object ProductMatcher {
 
         for ((attribute, values) in attributes) {
 
-            // Storage is normalised separately so 128 GB and 128GB
-            // are treated as equivalent formats.
-            val firstValue =
-                if (attribute == ProductAttribute.STORAGE) {
+            val firstValue = when (attribute) {
+                ProductAttribute.STORAGE ->
                     normalizeStorage(values.first)
-                } else {
+
+                ProductAttribute.PACK_QUANTITY ->
+                    normalizePackQuantity(values.first)
+
+                else ->
                     normalize(values.first)
-                }
+            }
 
-            val secondValue =
-                if (attribute == ProductAttribute.STORAGE) {
+            val secondValue = when (attribute) {
+                ProductAttribute.STORAGE ->
                     normalizeStorage(values.second)
-                } else {
-                    normalize(values.second)
-                }
 
-            // Both known but different: definite mismatch.
+                ProductAttribute.PACK_QUANTITY ->
+                    normalizePackQuantity(values.second)
+
+                else ->
+                    normalize(values.second)
+            }
+
             if (
                 firstValue != null &&
                 secondValue != null &&
@@ -123,7 +125,6 @@ object ProductMatcher {
                 return ProductMatchResult.MISMATCH
             }
 
-            // A required attribute must exist on both listings.
             if (
                 attribute in (
                     first.category.requiredAttributes +
@@ -136,10 +137,7 @@ object ProductMatcher {
                 insufficientData = true
             }
 
-            // One listing has information that the other lacks.
-            if (
-                (firstValue == null) != (secondValue == null)
-            ) {
+            if ((firstValue == null) != (secondValue == null)) {
                 insufficientData = true
             }
         }
@@ -170,5 +168,37 @@ object ProductMatcher {
     private fun normalizeStorage(value: String?): String? {
         return normalize(value)
             ?.replace(Regex("\\s+"), "")
+    }
+
+    private fun normalizePackQuantity(value: String?): String? {
+        val normalized = normalize(value) ?: return null
+
+        val pattern = Regex(
+            """^(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|gms|gram|grams|l|ltr|litre|litres|ml|millilitre|millilitres)$"""
+        )
+
+        val match = pattern.matchEntire(normalized)
+            ?: return normalized
+
+        val amount = match.groupValues[1].toBigDecimalOrNull()
+            ?: return normalized
+
+        val unit = match.groupValues[2]
+
+        return when (unit) {
+            "kg", "kgs" ->
+                "weight:${amount.multiply(java.math.BigDecimal("1000")).stripTrailingZeros().toPlainString()}g"
+
+            "g", "gm", "gms", "gram", "grams" ->
+                "weight:${amount.stripTrailingZeros().toPlainString()}g"
+
+            "l", "ltr", "litre", "litres" ->
+                "volume:${amount.multiply(java.math.BigDecimal("1000")).stripTrailingZeros().toPlainString()}ml"
+
+            "ml", "millilitre", "millilitres" ->
+                "volume:${amount.stripTrailingZeros().toPlainString()}ml"
+
+            else -> normalized
+        }
     }
 }
