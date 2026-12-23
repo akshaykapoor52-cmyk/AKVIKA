@@ -1,9 +1,7 @@
-
 package com.akvika.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProductMatcherUnitTest {
@@ -11,14 +9,23 @@ class ProductMatcherUnitTest {
     private val iphone128Black = ProductIdentity(
         brand = "Apple",
         model = "iPhone 16",
+        category = ProductCategory.SMARTPHONE,
+        modelNumber = "TEST-IP16-128-BLACK",
         storage = "128 GB",
-        color = "Black"
+        color = "Black",
+        condition = "New",
+        region = "India",
+        requiredAttributes = setOf(
+            ProductAttribute.STORAGE,
+            ProductAttribute.COLOR
+        )
     )
 
     @Test
     fun identicalProductsShouldMatch() {
-        assertTrue(
-            ProductMatcher.areExactMatches(
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(
                 iphone128Black,
                 iphone128Black.copy()
             )
@@ -26,44 +33,43 @@ class ProductMatcherUnitTest {
     }
 
     @Test
-    fun differentStorageShouldNotMatch() {
-        val different = iphone128Black.copy(
-            storage = "256 GB"
-        )
+    fun differentStorageShouldBeMismatch() {
+        val different = iphone128Black.copy(storage = "256 GB")
 
-        assertFalse(
-            ProductMatcher.areExactMatches(
-                iphone128Black,
-                different
-            )
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, different)
         )
     }
 
     @Test
-    fun differentColorShouldNotMatch() {
-        val different = iphone128Black.copy(
-            color = "Blue"
-        )
+    fun differentColorShouldBeMismatch() {
+        val different = iphone128Black.copy(color = "Blue")
 
-        assertFalse(
-            ProductMatcher.areExactMatches(
-                iphone128Black,
-                different
-            )
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, different)
         )
     }
 
     @Test
-    fun missingStorageOnOneListingShouldNotMatch() {
-        val incomplete = iphone128Black.copy(
-            storage = null
-        )
+    fun missingStorageShouldBeInsufficientData() {
+        val incomplete = iphone128Black.copy(storage = null)
 
-        assertFalse(
-            ProductMatcher.areExactMatches(
-                iphone128Black,
-                incomplete
-            )
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(iphone128Black, incomplete)
+        )
+    }
+
+    @Test
+    fun missingRequiredAttributeOnBothListingsShouldBeInsufficientData() {
+        val first = iphone128Black.copy(storage = null)
+        val second = iphone128Black.copy(storage = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(first, second)
         )
     }
 
@@ -76,33 +82,49 @@ class ProductMatcherUnitTest {
             color = "black"
         )
 
-        assertTrue(
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(iphone128Black, equivalent)
+        )
+    }
+
+    @Test
+    fun differentBrandShouldBeMismatch() {
+        val different = iphone128Black.copy(brand = "Samsung")
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, different)
+        )
+    }
+
+    @Test
+    fun blankBrandShouldBeInsufficientData() {
+        val incomplete = iphone128Black.copy(brand = " ")
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(iphone128Black, incomplete)
+        )
+    }
+
+    @Test
+    fun insufficientDataMustNotCountAsExactMatch() {
+        val incomplete = iphone128Black.copy(storage = null)
+
+        assertFalse(
             ProductMatcher.areExactMatches(
                 iphone128Black,
-                equivalent
+                incomplete
             )
         )
     }
 
     @Test
     fun offersShouldBeSortedByTotalPrice() {
-        val expensive = createOffer(
-            id = "amazon",
-            price = 70000,
-            delivery = 500
-        )
-
-        val cheaper = createOffer(
-            id = "flipkart",
-            price = 68000,
-            delivery = 0
-        )
-
-        val unknownDelivery = createOffer(
-            id = "croma",
-            price = 65000,
-            delivery = null
-        )
+        val expensive = createOffer("amazon", 70000, 500)
+        val cheaper = createOffer("flipkart", 68000, 0)
+        val unknownDelivery = createOffer("croma", 65000, null)
 
         val result = OfferComparison.compare(
             iphone128Black,
@@ -115,12 +137,58 @@ class ProductMatcherUnitTest {
         )
     }
 
+
+    @Test
+    fun unknownCategoryShouldBeInsufficientData() {
+        val unknown = iphone128Black.copy(
+            category = ProductCategory.UNKNOWN
+        )
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(iphone128Black, unknown)
+        )
+    }
+
+    @Test
+    fun differentCategoriesShouldBeMismatch() {
+        val different = iphone128Black.copy(
+            category = ProductCategory.LAPTOP
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, different)
+        )
+    }
+
+    @Test
+    fun laptopMissingRamShouldBeInsufficientData() {
+        val laptop = ProductIdentity(
+            brand = "TestBrand",
+            model = "Test Laptop",
+            category = ProductCategory.LAPTOP,
+            modelNumber = "TEST-LAPTOP-01",
+            processor = "Intel Core i7",
+            ram = "16 GB",
+            storage = "512 GB",
+            condition = "New",
+            region = "India"
+        )
+
+        val incomplete = laptop.copy(ram = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(laptop, incomplete)
+        )
+    }
+
     private fun createOffer(
         id: String,
         price: Long,
         delivery: Long?
     ): ProductOffer {
-
         return ProductOffer(
             offerId = id,
             product = iphone128Black,

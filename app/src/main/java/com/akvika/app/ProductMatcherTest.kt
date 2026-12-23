@@ -6,6 +6,10 @@ fun runProductMatcherTests(): String {
     val iphone128Black = ProductIdentity(
         brand = "Apple",
         model = "iPhone 16",
+        category = ProductCategory.SMARTPHONE,
+        modelNumber = "TEST-IP16",
+        condition = "New",
+        region = "India",
         storage = "128 GB",
         color = "Black"
     )
@@ -13,6 +17,10 @@ fun runProductMatcherTests(): String {
     val sameIphone = ProductIdentity(
         brand = "Apple",
         model = "iPhone 16",
+        category = ProductCategory.SMARTPHONE,
+        modelNumber = "TEST-IP16",
+        condition = "New",
+        region = "India",
         storage = "128 GB",
         color = "Black"
     )
@@ -20,6 +28,10 @@ fun runProductMatcherTests(): String {
     val differentStorage = ProductIdentity(
         brand = "Apple",
         model = "iPhone 16",
+        category = ProductCategory.SMARTPHONE,
+        modelNumber = "TEST-IP16",
+        condition = "New",
+        region = "India",
         storage = "256 GB",
         color = "Black"
     )
@@ -27,6 +39,10 @@ fun runProductMatcherTests(): String {
     val differentColor = ProductIdentity(
         brand = "Apple",
         model = "iPhone 16",
+        category = ProductCategory.SMARTPHONE,
+        modelNumber = "TEST-IP16",
+        condition = "New",
+        region = "India",
         storage = "128 GB",
         color = "Blue"
     )

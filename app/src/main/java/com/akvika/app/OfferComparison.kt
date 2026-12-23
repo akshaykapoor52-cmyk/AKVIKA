@@ -1,9 +1,9 @@
-
 package com.akvika.app
 
 data class OfferComparisonResult(
     val matchedOffers: List<ProductOffer>,
-    val rejectedOffers: List<ProductOffer>
+    val insufficientDataOffers: List<ProductOffer>,
+    val mismatchedOffers: List<ProductOffer>
 )
 
 object OfferComparison {
@@ -14,19 +14,24 @@ object OfferComparison {
     ): OfferComparisonResult {
 
         val matched = mutableListOf<ProductOffer>()
-        val rejected = mutableListOf<ProductOffer>()
+        val insufficient = mutableListOf<ProductOffer>()
+        val mismatched = mutableListOf<ProductOffer>()
 
         for (offer in offers) {
-
-            if (
-                ProductMatcher.areExactMatches(
+            when (
+                ProductMatcher.match(
                     selectedProduct,
                     offer.product
                 )
             ) {
-                matched.add(offer)
-            } else {
-                rejected.add(offer)
+                ProductMatchResult.EXACT_MATCH ->
+                    matched.add(offer)
+
+                ProductMatchResult.INSUFFICIENT_DATA ->
+                    insufficient.add(offer)
+
+                ProductMatchResult.MISMATCH ->
+                    mismatched.add(offer)
             }
         }
 
@@ -34,7 +39,8 @@ object OfferComparison {
             matchedOffers = matched.sortedBy {
                 it.totalPriceInPaise() ?: Long.MAX_VALUE
             },
-            rejectedOffers = rejected
+            insufficientDataOffers = insufficient,
+            mismatchedOffers = mismatched
         )
     }
 }
