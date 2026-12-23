@@ -42,11 +42,13 @@ object OfferComparison {
             it.totalPriceInPaise() ?: Long.MAX_VALUE
         }
 
-        val recommended = sortedMatched.filter { offer ->
+        val eligibleOffers = sortedMatched.filter { offer ->
             offer.isVerified &&
                 offer.freshnessAt(nowEpochMillis) == OfferFreshness.FRESH &&
                 offer.totalPriceInPaise() != null
         }
+
+        val recommended = BestDealRanker.rank(eligibleOffers)
 
         return OfferComparisonResult(
             matchedOffers = sortedMatched,
