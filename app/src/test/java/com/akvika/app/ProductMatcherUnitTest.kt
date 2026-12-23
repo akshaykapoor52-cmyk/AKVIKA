@@ -487,7 +487,12 @@ class ProductMatcherUnitTest {
         val first = ProductIdentity(
             brand = "Samsung",
             model = "Samsung Galaxy S24",
-            category = ProductCategory.SMARTPHONE
+            category = ProductCategory.SMARTPHONE,
+            modelNumber = "SM-S921B",
+            storage = "128 GB",
+            color = "Black",
+            condition = "New",
+            region = "India"
         )
         val second = first.copy(model = "Galaxy S24")
 
@@ -502,7 +507,12 @@ class ProductMatcherUnitTest {
         val first = ProductIdentity(
             brand = "Apple",
             model = "Apple iPhone 16",
-            category = ProductCategory.SMARTPHONE
+            category = ProductCategory.SMARTPHONE,
+            modelNumber = "A3287",
+            storage = "128 GB",
+            color = "Black",
+            condition = "New",
+            region = "India"
         )
         val second = first.copy(model = "iPhone 16")
 
