@@ -1,7 +1,9 @@
+
 package com.akvika.app
 
 data class OfferComparisonResult(
     val matchedOffers: List<ProductOffer>,
+    val recommendedOffers: List<ProductOffer>,
     val insufficientDataOffers: List<ProductOffer>,
     val mismatchedOffers: List<ProductOffer>
 )
@@ -10,7 +12,8 @@ object OfferComparison {
 
     fun compare(
         selectedProduct: ProductIdentity,
-        offers: List<ProductOffer>
+        offers: List<ProductOffer>,
+        nowEpochMillis: Long = System.currentTimeMillis()
     ): OfferComparisonResult {
 
         val matched = mutableListOf<ProductOffer>()
@@ -35,10 +38,19 @@ object OfferComparison {
             }
         }
 
+        val sortedMatched = matched.sortedBy {
+            it.totalPriceInPaise() ?: Long.MAX_VALUE
+        }
+
+        val recommended = sortedMatched.filter { offer ->
+            offer.isVerified &&
+                offer.freshnessAt(nowEpochMillis) == OfferFreshness.FRESH &&
+                offer.totalPriceInPaise() != null
+        }
+
         return OfferComparisonResult(
-            matchedOffers = matched.sortedBy {
-                it.totalPriceInPaise() ?: Long.MAX_VALUE
-            },
+            matchedOffers = sortedMatched,
+            recommendedOffers = recommended,
             insufficientDataOffers = insufficient,
             mismatchedOffers = mismatched
         )
