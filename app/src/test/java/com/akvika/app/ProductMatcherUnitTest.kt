@@ -66,6 +66,42 @@ class ProductMatcherUnitTest {
     }
 
     @Test
+    fun differentIphoneGenerationsShouldBeMismatch() {
+        val olderGeneration = iphone128Black.copy(
+            model = "iPhone 15",
+            modelNumber = "TEST-IP16-128-BLACK"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, olderGeneration)
+        )
+    }
+
+    @Test
+    fun differentSamsungGalaxyGenerationsShouldBeMismatch() {
+        val galaxyS23 = ProductIdentity(
+            brand = "Samsung",
+            model = "Galaxy S23",
+            category = ProductCategory.SMARTPHONE,
+            modelNumber = "TEST-GALAXY-SERIES",
+            storage = "128 GB",
+            color = "Black",
+            condition = "New",
+            region = "India"
+        )
+
+        val galaxyS24 = galaxyS23.copy(
+            model = "Galaxy S24"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(galaxyS23, galaxyS24)
+        )
+    }
+
+    @Test
     fun missingModelNumberOnOneListingShouldBeInsufficientData() {
         val incomplete = iphone128Black.copy(modelNumber = null)
 
