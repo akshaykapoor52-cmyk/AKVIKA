@@ -1,3 +1,4 @@
+
 package com.akvika.app
 
 import org.junit.Assert.assertEquals
@@ -134,6 +135,30 @@ class ProductMatcherUnitTest {
     }
 
     @Test
+    fun newAndRefurbishedProductsShouldBeMismatch() {
+        val refurbished = iphone128Black.copy(
+            condition = "Refurbished"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, refurbished)
+        )
+    }
+
+    @Test
+    fun differentRegionsShouldBeMismatch() {
+        val differentRegion = iphone128Black.copy(
+            region = "United States"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, differentRegion)
+        )
+    }
+
+    @Test
     fun differentBrandShouldBeMismatch() {
         val different = iphone128Black.copy(brand = "Samsung")
 
@@ -181,7 +206,6 @@ class ProductMatcherUnitTest {
             result.matchedOffers.map { it.offerId }
         )
     }
-
 
     @Test
     fun unknownCategoryShouldBeInsufficientData() {
