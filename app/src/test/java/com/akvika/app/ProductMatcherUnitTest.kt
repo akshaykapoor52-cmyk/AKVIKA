@@ -122,6 +122,18 @@ class ProductMatcherUnitTest {
     }
 
     @Test
+    fun storageWithAndWithoutSpaceShouldMatch() {
+        val equivalent = iphone128Black.copy(
+            storage = "128GB"
+        )
+
+        assertEquals(
+            ProductMatchResult.EXACT_MATCH,
+            ProductMatcher.match(iphone128Black, equivalent)
+        )
+    }
+
+    @Test
     fun differentBrandShouldBeMismatch() {
         val different = iphone128Black.copy(brand = "Samsung")
 

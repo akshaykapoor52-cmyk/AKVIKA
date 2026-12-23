@@ -80,22 +80,16 @@ object ProductMatcher {
             ProductAttribute.VARIANT to (first.variant to second.variant),
             ProductAttribute.MODEL_NUMBER to
                 (first.modelNumber to second.modelNumber),
-
             ProductAttribute.STORAGE to
                 (first.storage to second.storage),
-
             ProductAttribute.COLOR to
                 (first.color to second.color),
-
             ProductAttribute.SIZE to
                 (first.size to second.size),
-
             ProductAttribute.PACK_QUANTITY to
                 (first.packQuantity to second.packQuantity),
-
             ProductAttribute.CONDITION to
                 (first.condition to second.condition),
-
             ProductAttribute.REGION to
                 (first.region to second.region)
         )
@@ -104,8 +98,21 @@ object ProductMatcher {
 
         for ((attribute, values) in attributes) {
 
-            val firstValue = normalize(values.first)
-            val secondValue = normalize(values.second)
+            // Storage is normalised separately so 128 GB and 128GB
+            // are treated as equivalent formats.
+            val firstValue =
+                if (attribute == ProductAttribute.STORAGE) {
+                    normalizeStorage(values.first)
+                } else {
+                    normalize(values.first)
+                }
+
+            val secondValue =
+                if (attribute == ProductAttribute.STORAGE) {
+                    normalizeStorage(values.second)
+                } else {
+                    normalize(values.second)
+                }
 
             // Both known but different: definite mismatch.
             if (
@@ -118,7 +125,12 @@ object ProductMatcher {
 
             // A required attribute must exist on both listings.
             if (
-                attribute in (first.category.requiredAttributes + second.category.requiredAttributes + first.requiredAttributes + second.requiredAttributes) &&
+                attribute in (
+                    first.category.requiredAttributes +
+                    second.category.requiredAttributes +
+                    first.requiredAttributes +
+                    second.requiredAttributes
+                ) &&
                 (firstValue == null || secondValue == null)
             ) {
                 insufficientData = true
@@ -153,5 +165,10 @@ object ProductMatcher {
             ?.lowercase()
             ?.replace(Regex("\\s+"), " ")
             ?.takeIf { it.isNotBlank() }
+    }
+
+    private fun normalizeStorage(value: String?): String? {
+        return normalize(value)
+            ?.replace(Regex("\\s+"), "")
     }
 }
