@@ -5,9 +5,16 @@ data class ProductOffer(
     val offerId: String,
     val product: ProductIdentity,
 
-    // Retailer information
+    // Retailer and seller information
     val retailerName: String,
     val sellerName: String? = null,
+    val sellerRating: Double? = null,
+    val sellerReviewCount: Int? = null,
+    val isSellerVerified: Boolean? = null,
+
+    // Warranty and return policy
+    val warrantyDetails: String? = null,
+    val returnPolicyDetails: String? = null,
 
     // All prices are stored in paise
     val priceInPaise: Long,
@@ -23,6 +30,16 @@ data class ProductOffer(
     val fetchedAtEpochMillis: Long,
     val isVerified: Boolean = false
 ) {
+
+    fun hasValidSellerRating(): Boolean {
+        val rating = sellerRating ?: return false
+
+        return rating.isFinite() &&
+            rating in 0.0..5.0 &&
+            sellerReviewCount != null &&
+            sellerReviewCount > 0
+    }
+
     fun totalPriceInPaise(): Long? {
         val deliveryFee = deliveryFeeInPaise ?: return null
 
@@ -30,7 +47,6 @@ data class ProductOffer(
             return null
         }
 
-        // Prevent Long overflow during price addition.
         if (priceInPaise > Long.MAX_VALUE - deliveryFee) {
             return null
         }
