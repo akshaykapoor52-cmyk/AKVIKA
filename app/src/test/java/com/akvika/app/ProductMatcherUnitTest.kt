@@ -53,6 +53,39 @@ class ProductMatcherUnitTest {
     }
 
     @Test
+    fun differentModelNumberShouldBeMismatch() {
+        val different = iphone128Black.copy(
+            modelNumber = "TEST-IP16-DIFFERENT"
+        )
+
+        assertEquals(
+            ProductMatchResult.MISMATCH,
+            ProductMatcher.match(iphone128Black, different)
+        )
+    }
+
+    @Test
+    fun missingModelNumberOnOneListingShouldBeInsufficientData() {
+        val incomplete = iphone128Black.copy(modelNumber = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(iphone128Black, incomplete)
+        )
+    }
+
+    @Test
+    fun missingModelNumberOnBothListingsShouldBeInsufficientData() {
+        val first = iphone128Black.copy(modelNumber = null)
+        val second = iphone128Black.copy(modelNumber = null)
+
+        assertEquals(
+            ProductMatchResult.INSUFFICIENT_DATA,
+            ProductMatcher.match(first, second)
+        )
+    }
+
+    @Test
     fun missingStorageShouldBeInsufficientData() {
         val incomplete = iphone128Black.copy(storage = null)
 
