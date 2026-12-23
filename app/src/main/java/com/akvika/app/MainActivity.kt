@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -96,6 +95,7 @@ fun ShoppingHome(
                 val tabs = listOf(
                     "Home", "Categories", "Compare", "Wishlist", "Profile"
                 )
+
                 val icons = listOf(
                     Icons.Default.Home,
                     Icons.Default.Menu,
@@ -109,335 +109,378 @@ fun ShoppingHome(
                         selected = selectedTab == index,
                         onClick = {
                             selectedTab = index
-                            message = "$tab section selected"
+                            message = ""
                         },
                         icon = {
                             Icon(icons[index], contentDescription = tab)
                         },
-                        label = { Text(tab, fontSize = 10.sp) }
+                        label = {
+                            Text(tab, fontSize = 10.sp)
+                        }
                     )
                 }
             }
         }
     ) { padding ->
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp)
-        ) {
+        if (selectedTab == 1) {
 
-            // Header
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxSize()
+                    .padding(padding)
             ) {
-                Column {
-                    Text(
-                        "AKVIKA",
-                        fontSize = 27.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        "SHOP EVERYTHING. COMPARE ANYTHING.",
-                        fontSize = 8.sp,
-                        letterSpacing = 1.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CategoriesScreen(
+                    onCategorySelected = { category ->
+                        selectedCategory = category
+                        selectedTab = 0
+                        message = "$category selected"
+                    }
+                )
+            }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onThemeChange(!darkMode) }) {
-                        Icon(
-                            if (darkMode) Icons.Default.LightMode
-                            else Icons.Default.DarkMode,
-                            contentDescription = "Change theme"
+        } else {
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp)
+            ) {
+
+                // Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            "AKVIKA",
+                            fontSize = 27.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        Text(
+                            "SHOP EVERYTHING. COMPARE ANYTHING.",
+                            fontSize = 8.sp,
+                            letterSpacing = 1.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    IconButton(onClick = {
-                        message = "Your cart is coming soon"
-                    }) {
-                        Icon(
-                            Icons.Default.ShoppingCart,
-                            contentDescription = "Cart"
-                        )
-                    }
-                }
-            }
-
-            // Delivery location
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = Purple
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "Delivering to India",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "Change",
-                    color = Purple,
-                    fontSize = 12.sp,
-                    modifier = Modifier.clickable {
-                        message = "Delivery location selection coming soon"
-                    }
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-
-            // Search
-            OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                placeholder = {
-                    Text("Search products, brands and stores...")
-                },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    Icon(Icons.Default.Tune, contentDescription = "Filters")
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp)
-            )
-
-            Spacer(Modifier.height(22.dp))
-
-            // Hero banner
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .background(
-                        color = Navy,
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    .padding(22.dp)
-            ) {
-                Text(
-                    "SMARTER SHOPPING STARTS HERE",
-                    color = Color(0xFFC8C1FF),
-                    fontSize = 10.sp,
-                    letterSpacing = 1.sp
-                )
-
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    "Find the best.\nPay the right price.",
-                    color = Color.White,
-                    fontSize = 27.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 34.sp
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Text(
-                    "Discover products and compare deals across stores.",
-                    color = Color(0xFFE1E0F2),
-                    fontSize = 13.sp
-                )
-
-                Spacer(Modifier.height(18.dp))
-
-                Button(
-                    onClick = {
-                        message = "Product discovery coming soon"
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Navy
-                    )
-                ) {
-                    Text(
-                        "Explore products",
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        Icons.Default.ArrowForward,
-                        contentDescription = null
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(26.dp))
-
-            // Categories
-            SectionHeading("Shop by category", "View all")
-
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                categories.forEach { category ->
-                    FilterChip(
-                        selected = selectedCategory == category,
-                        onClick = {
-                            selectedCategory = category
-                            message = "$category selected"
-                        },
-                        label = { Text(category) }
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // Comparison feature
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(20.dp)
-                    )
-                    .padding(18.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.CompareArrows,
-                        contentDescription = null,
-                        tint = Purple
-                    )
-                    Spacer(Modifier.width(9.dp))
-                    Text(
-                        "Compare before you buy",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    "Compare the exact product and variant across retailers. " +
-                        "See prices, ratings and offers together.",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 19.sp
-                )
-
-                Spacer(Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = {
-                        selectedTab = 2
-                        message = "Product comparison section coming soon"
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Start comparing")
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // Products
-            SectionHeading("Trending products", "See all")
-
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                products.forEach { product ->
-                    ProductCard(
-                        name = product.first,
-                        price = product.second,
-                        emoji = product.third,
-                        onCompare = {
-                            message = "${product.first} added to comparison list"
-                        }
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // Retailers
-            SectionHeading("Popular stores", "Explore")
-
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                listOf(
-                    "Amazon", "Flipkart", "Myntra",
-                    "Ajio", "Croma", "Nykaa"
-                ).forEach { store ->
-                    Card(
-                        modifier = Modifier
-                            .width(115.dp)
-                            .clickable {
-                                message = "$store store integration coming soon"
-                            },
-                        shape = RoundedCornerShape(15.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = {
+                                onThemeChange(!darkMode)
+                            }
                         ) {
-                            Text(
-                                store,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
+                            Icon(
+                                if (darkMode) Icons.Default.LightMode
+                                else Icons.Default.DarkMode,
+                                contentDescription = "Change theme"
+                            )
+                        }
+
+                        IconButton(
+                            onClick = {
+                                message = "Your cart is coming soon"
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.ShoppingCart,
+                                contentDescription = "Cart"
                             )
                         }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(18.dp))
+                // Delivery location
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = Purple
+                    )
 
-            if (message.isNotEmpty()) {
+                    Spacer(Modifier.width(6.dp))
+
+                    Text(
+                        "Delivering to India",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    Spacer(Modifier.weight(1f))
+
+                    Text(
+                        "Change",
+                        color = Purple,
+                        fontSize = 12.sp,
+                        modifier = Modifier.clickable {
+                            message = "Delivery location selection coming soon"
+                        }
+                    )
+                }
+
+                Spacer(Modifier.height(18.dp))
+
+                // Search
+                OutlinedTextField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    placeholder = {
+                        Text("Search products, brands and stores...")
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = null)
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Default.Tune,
+                            contentDescription = "Filters"
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp)
+                )
+
+                Spacer(Modifier.height(22.dp))
+
+                // Hero banner
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .background(
+                            color = Navy,
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        .padding(22.dp)
+                ) {
+                    Text(
+                        "SMARTER SHOPPING STARTS HERE",
+                        color = Color(0xFFC8C1FF),
+                        fontSize = 10.sp,
+                        letterSpacing = 1.sp
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        "Find the best.\nPay the right price.",
+                        color = Color.White,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 34.sp
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Text(
+                        "Discover products and compare deals across stores.",
+                        color = Color(0xFFE1E0F2),
+                        fontSize = 13.sp
+                    )
+
+                    Spacer(Modifier.height(18.dp))
+
+                    Button(
+                        onClick = {
+                            message = "Product discovery coming soon"
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = Navy
+                        )
+                    ) {
+                        Text(
+                            "Explore products",
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.width(6.dp))
+
+                        Icon(
+                            Icons.Default.ArrowForward,
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(26.dp))
+
+                // Categories
+                SectionHeading("Shop by category", "View all")
+
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    categories.forEach { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = {
+                                selectedCategory = category
+                                message = "$category selected"
+                            },
+                            label = {
+                                Text(category)
+                            }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                // Comparison feature
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .background(
+                            MaterialTheme.colorScheme.surface,
+                            RoundedCornerShape(20.dp)
+                        )
+                        .padding(18.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.CompareArrows,
+                            contentDescription = null,
+                            tint = Purple
+                        )
+
+                        Spacer(Modifier.width(9.dp))
+
+                        Text(
+                            "Compare before you buy",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        "Compare the exact product and variant across retailers. " +
+                            "See prices, ratings and offers together.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 19.sp
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = {
+                            selectedTab = 2
+                            message = "Product comparison section coming soon"
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Start comparing")
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                // Products
+                SectionHeading("Trending products", "See all")
+
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    products.forEach { product ->
+                        ProductCard(
+                            name = product.first,
+                            price = product.second,
+                            emoji = product.third,
+                            onCompare = {
+                                message =
+                                    "${product.first} added to comparison list"
+                            }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                // Retailers
+                SectionHeading("Popular stores", "Explore")
+
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    listOf(
+                        "Amazon", "Flipkart", "Myntra",
+                        "Ajio", "Croma", "Nykaa"
+                    ).forEach { store ->
+                        Card(
+                            modifier = Modifier
+                                .width(115.dp)
+                                .clickable {
+                                    message =
+                                        "$store store integration coming soon"
+                                },
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    store,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(18.dp))
+
+                if (message.isNotEmpty()) {
+                    Text(
+                        message,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        color = Purple,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Spacer(Modifier.height(20.dp))
+
                 Text(
-                    message,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    color = Purple,
-                    fontSize = 12.sp
+                    "AKVIKA  •  Shop smarter every day",
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            Spacer(Modifier.height(20.dp))
-
-            Text(
-                "AKVIKA  •  Shop smarter every day",
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -457,6 +500,7 @@ fun SectionHeading(title: String, action: String) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f)
         )
+
         Text(
             action,
             fontSize = 12.sp,
@@ -524,7 +568,9 @@ fun ProductCard(
                     contentDescription = null,
                     modifier = Modifier.size(15.dp)
                 )
+
                 Spacer(Modifier.width(4.dp))
+
                 Text("Compare", fontSize = 11.sp)
             }
         }
