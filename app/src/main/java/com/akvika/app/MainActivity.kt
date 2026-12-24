@@ -2,6 +2,8 @@
 package com.akvika.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -16,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -78,17 +81,27 @@ fun ShoppingHome(
     var selectedCategory by remember { mutableStateOf("All") }
     var selectedTab by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf("") }
+    var showRetailerSearch by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val categories = listOf(
         "All", "Electronics", "Fashion", "Mobiles",
         "Home", "Beauty", "Appliances"
     )
 
-    val products = listOf(
-        Triple("Smartphone", "₹24,999", "📱"),
-        Triple("Wireless Headphones", "₹2,499", "🎧"),
-        Triple("Running Shoes", "₹1,999", "👟"),
-        Triple("Smart Watch", "₹3,499", "⌚")
+    val retailerTargets = listOf(
+        "Amazon" to "amazon.in",
+        "Flipkart" to "flipkart.com",
+        "Meesho" to "meesho.com",
+        "Tata CLiQ" to "tatacliq.com",
+        "Myntra" to "myntra.com",
+        "AJIO" to "ajio.com",
+        "Croma" to "croma.com",
+        "Reliance Digital" to "reliancedigital.in",
+        "Zepto" to "zepto.com",
+        "Blinkit" to "blinkit.com",
+        "JioMart" to "jiomart.com",
+        "BigBasket" to "bigbasket.com"
     )
 
     Scaffold(
@@ -185,7 +198,7 @@ fun ShoppingHome(
                 ) {
                     Column {
                         Text(
-                            "AVENZA",
+                            "AKVIKA",
                             fontSize = 27.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary
@@ -274,10 +287,20 @@ fun ShoppingHome(
                         Icon(Icons.Default.Search, contentDescription = null)
                     },
                     trailingIcon = {
-                        Icon(
-                            Icons.Default.Tune,
-                            contentDescription = "Filters"
-                        )
+                        IconButton(
+                            onClick = {
+                                if (searchText.isBlank()) {
+                                    message = "Enter a product name to search."
+                                } else {
+                                    showRetailerSearch = true
+                                }
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = "Search retailers"
+                            )
+                        }
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp)
@@ -325,7 +348,11 @@ fun ShoppingHome(
 
                     Button(
                         onClick = {
-                            message = "Product discovery coming soon"
+                            if (searchText.isBlank()) {
+                                message = "Enter a product name in the search box first."
+                            } else {
+                                showRetailerSearch = true
+                            }
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
@@ -425,25 +452,42 @@ fun ShoppingHome(
 
                 Spacer(Modifier.height(24.dp))
 
-                // Products
-                SectionHeading("Trending products", "See all")
+                // Product discovery
+                SectionHeading("Discover products", "Search")
 
-                Row(
+                Card(
                     modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
+                        .fillMaxWidth()
                         .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    shape = RoundedCornerShape(18.dp)
                 ) {
-                    products.forEach { product ->
-                        ProductCard(
-                            name = product.first,
-                            price = product.second,
-                            emoji = product.third,
-                            onCompare = {
-                                selectedTab = 2
-                                message = ""
-                            }
+                    Column(Modifier.padding(18.dp)) {
+                        Text(
+                            "One search. Twelve stores.",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp
                         )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Search retailer listings without displaying made-up prices. " +
+                                "Verified live price comparison will be added when retailer feeds are connected.",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 18.sp
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Button(
+                            onClick = {
+                                if (searchText.isBlank()) {
+                                    message = "Enter a product name in the search box first."
+                                } else {
+                                    showRetailerSearch = true
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Search across stores")
+                        }
                     }
                 }
 
@@ -458,16 +502,21 @@ fun ShoppingHome(
                         .padding(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    listOf(
-                        "Amazon", "Flipkart", "Myntra",
-                        "Ajio", "Croma", "Nykaa"
-                    ).forEach { store ->
+                    retailerTargets.forEach { target ->
+                        val store = target.first
                         Card(
                             modifier = Modifier
                                 .width(115.dp)
                                 .clickable {
-                                    message =
-                                        "$store store integration coming soon"
+                                    if (searchText.isBlank()) {
+                                        message = "Enter a product name first, then choose a store."
+                                    } else {
+                                        val url = "https://www.google.com/search?q=" +
+                                            Uri.encode("site:${target.second} ${searchText.trim()}")
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                        )
+                                    }
                                 },
                             shape = RoundedCornerShape(15.dp)
                         ) {
@@ -501,13 +550,60 @@ fun ShoppingHome(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    "AVENZA  •  Shop Smart. Shop with Trust.",
+                    "AKVIKA  •  Shop Smart. Shop with Trust.",
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
+    }
+
+    if (showRetailerSearch) {
+        AlertDialog(
+            onDismissRequest = { showRetailerSearch = false },
+            title = {
+                Text("Search ${searchText.trim()} on")
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        "Choose a retailer. Results open externally and are not verified AKVIKA prices.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    retailerTargets.forEach { target ->
+                        TextButton(
+                            onClick = {
+                                val url = "https://www.google.com/search?q=" +
+                                    Uri.encode("site:${target.second} ${searchText.trim()}")
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                )
+                                showRetailerSearch = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                target.first,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRetailerSearch = false }) {
+                    Text("Close")
+                }
+            }
+        )
     }
 }
 
