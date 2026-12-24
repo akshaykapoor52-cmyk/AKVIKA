@@ -32,6 +32,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(platform("androidx.compose:compose-bom:2024.09.03"))
 
     implementation("androidx.activity:activity-compose:1.9.2")

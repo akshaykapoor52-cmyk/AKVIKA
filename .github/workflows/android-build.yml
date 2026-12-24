@@ -1,5 +1,5 @@
 
-name: Build AKVIKA Android App
+name: Build AVENZA Android App
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout AKVIKA repository
+      - name: Checkout AVENZA repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -35,12 +35,12 @@ jobs:
           chmod +x gradlew
           ./gradlew testDebugUnitTest
 
-      - name: Build AKVIKA APK
+      - name: Build AVENZA APK
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AKVIKA-APK
+          name: AVENZA-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

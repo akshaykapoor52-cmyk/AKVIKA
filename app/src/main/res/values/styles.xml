@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Avenza" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#24164F</item>
+        <item name="android:navigationBarColor">#24164F</item>
+        <item name="android:windowBackground">#24164F</item>
+    </style>
+
+    <style name="Theme.Avenza.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#24164F</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avenza_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Avenza</item>
+    </style>
+
+</resources>

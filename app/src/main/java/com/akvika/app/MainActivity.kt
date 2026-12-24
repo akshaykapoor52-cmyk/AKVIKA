@@ -4,6 +4,7 @@ package com.akvika.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -22,12 +23,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Navy = Color(0xFF24234F)
-private val Purple = Color(0xFF6257D9)
+private val Navy = Color(0xFF24164F)
+private val Purple = Color(0xFF6941C6)
 private val Background = Color(0xFFF7F7FC)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         setContent {
             AkvikaApp()
@@ -41,13 +43,14 @@ fun AkvikaApp() {
 
     val colors = if (darkMode) {
         darkColorScheme(
-            primary = Color(0xFFA99FFF),
+            primary = Color(0xFFB69CFF),
             background = Color(0xFF151522),
             surface = Color(0xFF222233)
         )
     } else {
         lightColorScheme(
             primary = Purple,
+            secondary = Color(0xFFFFA43A),
             background = Background,
             surface = Color.White
         )
@@ -182,14 +185,14 @@ fun ShoppingHome(
                 ) {
                     Column {
                         Text(
-                            "AKVIKA",
+                            "AVENZA",
                             fontSize = 27.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary
                         )
 
                         Text(
-                            "SHOP EVERYTHING. COMPARE ANYTHING.",
+                            "SHOP SMART. SHOP WITH TRUST.",
                             fontSize = 8.sp,
                             letterSpacing = 1.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -498,7 +501,7 @@ fun ShoppingHome(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    "AKVIKA  •  Shop smarter every day",
+                    "AVENZA  •  Shop Smart. Shop with Trust.",
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
