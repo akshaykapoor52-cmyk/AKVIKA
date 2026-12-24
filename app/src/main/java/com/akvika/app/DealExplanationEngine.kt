@@ -141,7 +141,7 @@ object DealExplanationEngine {
             }
 
             val summary = if (index == 0) {
-                "Ranked first by AKVIKA's current best-deal ranking rules."
+                "Ranked first by AVENZA's current best-deal ranking rules."
             } else {
                 "Ranked ${index + 1} of ${offers.size} eligible offers. " +
                     "Higher-ranked offers took precedence under the availability, " +

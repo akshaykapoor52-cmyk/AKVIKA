@@ -226,7 +226,7 @@ fun CompareScreen() {
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-                        "AKVIKA comparison standards",
+                        "AVENZA comparison standards",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -288,7 +288,7 @@ private fun DealIntelligenceSection(insights: List<DealInsight>) {
 
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "AKVIKA Deal Intelligence",
+                        "AVENZA Deal Intelligence",
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -334,7 +334,7 @@ private fun DealIntelligenceSection(insights: List<DealInsight>) {
                     if (expanded) {
                         "Hide ranking explanation"
                     } else {
-                        "How AKVIKA ranks offers"
+                        "How AVENZA ranks offers"
                     }
                 )
 

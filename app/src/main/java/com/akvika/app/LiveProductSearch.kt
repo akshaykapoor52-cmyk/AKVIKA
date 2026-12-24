@@ -63,7 +63,7 @@ fun LiveProductSearch() {
                             }
                         }
                     } catch (error: Exception) {
-                        message = "Unable to connect to AKVIKA. Check your internet connection and try again."
+                        message = "Unable to connect to AVENZA. Check your internet connection and try again."
                     } finally {
                         loading = false
                     }

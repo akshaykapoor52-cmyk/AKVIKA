@@ -198,7 +198,7 @@ fun ShoppingHome(
                 ) {
                     Column {
                         Text(
-                            "AKVIKA",
+                            "AVENZA",
                             fontSize = 27.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary
@@ -550,7 +550,7 @@ fun ShoppingHome(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    "AKVIKA  •  Shop Smart. Shop with Trust.",
+                    "AVENZA  •  Shop Smart. Shop with Trust.",
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -572,7 +572,7 @@ fun ShoppingHome(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
-                        "Choose a retailer. Results open externally and are not verified AKVIKA prices.",
+                        "Choose a retailer. Results open externally and are not verified AVENZA prices.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -23,7 +23,7 @@ private val ProfilePurple = Color(0xFF6257D9)
 @Composable
 fun ProfileScreen() {
 
-    var customerName by remember { mutableStateOf("AKVIKA Customer") }
+    var customerName by remember { mutableStateOf("AVENZA Customer") }
     var email by remember { mutableStateOf("customer@example.com") }
     var selectedMessage by remember { mutableStateOf("") }
 
@@ -213,10 +213,10 @@ fun ProfileScreen() {
 
         ProfileMenuItem(
             icon = Icons.Default.Info,
-            title = "About AKVIKA",
+            title = "About AVENZA",
             subtitle = "Shop Everything. Compare Anything.",
             onClick = {
-                selectedMessage = "AKVIKA shopping platform."
+                selectedMessage = "AVENZA shopping platform."
             }
         )
 
@@ -256,7 +256,7 @@ fun ProfileScreen() {
         Spacer(Modifier.height(25.dp))
 
         Text(
-            "AKVIKA • Version 1.0",
+            "AVENZA • Version 1.0",
             modifier = Modifier.align(Alignment.CenterHorizontally),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp
