@@ -15,12 +15,14 @@ data class OfferDealExplanation(
     val rankingPosition: Int,
     val awards: Set<DealAward>,
     val reasons: List<String>,
-    val rankingSummary: String
+    val rankingSummary: String,
+    val riskAssessment: OfferRiskAssessment? = null
 )
 
 data class DealExplanationResult(
     val bestOverallOfferId: String?,
-    val explanations: List<OfferDealExplanation>
+    val explanations: List<OfferDealExplanation>,
+    val excludedRiskAssessments: List<OfferRiskAssessment> = emptyList()
 )
 
 object DealExplanationEngine {
@@ -158,6 +160,59 @@ object DealExplanationEngine {
         return DealExplanationResult(
             bestOverallOfferId = bestOverall.offerId,
             explanations = explanations
+        )
+    }
+
+    fun explainRiskAware(
+        ranking: RiskAwareDealRankingResult
+    ): DealExplanationResult {
+
+        val base = explain(
+            OfferComparisonResult(
+                matchedOffers = ranking.recommendedOffers,
+                recommendedOffers = ranking.recommendedOffers,
+                insufficientDataOffers = emptyList(),
+                mismatchedOffers = emptyList()
+            )
+        )
+
+        val assessmentsById = ranking.riskAssessments.associateBy {
+            it.offerId
+        }
+
+        val enrichedExplanations = base.explanations.map { explanation ->
+            val assessment = assessmentsById[explanation.offerId]
+
+            if (assessment == null) {
+                explanation
+            } else {
+                explanation.copy(
+                    reasons = explanation.reasons + buildList {
+                        add(
+                            "Risk assessment: ${assessment.riskLevel} " +
+                                "(score ${assessment.riskScore}/100)."
+                        )
+
+                        assessment.flags.forEach { flag ->
+                            add("Risk warning: ${flag.message}")
+                        }
+                    },
+                    riskAssessment = assessment
+                )
+            }
+        }
+
+        val excludedIds = ranking.excludedOffers.map {
+            it.offerId
+        }.toSet()
+
+        val excludedAssessments = ranking.riskAssessments.filter {
+            it.offerId in excludedIds
+        }
+
+        return base.copy(
+            explanations = enrichedExplanations,
+            excludedRiskAssessments = excludedAssessments
         )
     }
 

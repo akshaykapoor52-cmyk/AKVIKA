@@ -34,7 +34,6 @@ private data class DealInsight(
 
 @Composable
 fun CompareScreen() {
-    var searchText by remember { mutableStateOf("") }
     var selectedProduct by remember {
         mutableStateOf("Apple iPhone 16")
     }
@@ -111,19 +110,7 @@ fun CompareScreen() {
 
         Spacer(Modifier.height(20.dp))
 
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text("Search exact product or model...")
-            },
-            leadingIcon = {
-                Icon(Icons.Default.Search, contentDescription = null)
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(15.dp)
-        )
+        LiveProductSearch()
 
         Spacer(Modifier.height(18.dp))
 
